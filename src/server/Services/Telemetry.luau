@@ -55,9 +55,21 @@ function Telemetry.powerFromPurchase(player: Player, amount: number, endingBalan
 	end)
 end
 
-function Telemetry.custom(player: Player, eventName: string, value: number?)
+-- `fields`: up to three breakdown values (Creator Hub custom fields 01-03), e.g. { type, id }.
+function Telemetry.custom(player: Player, eventName: string, value: number?, fields: { string }?)
 	safely("custom", function()
-		AnalyticsService:LogCustomEvent(player, eventName, value or 1)
+		if fields and #fields > 0 then
+			local custom = {}
+			local keys = Enum.AnalyticsCustomFieldKeys:GetEnumItems()
+			for i, text in fields do
+				if keys[i] then
+					custom[keys[i].Name] = text
+				end
+			end
+			AnalyticsService:LogCustomEvent(player, eventName, value or 1, custom)
+		else
+			AnalyticsService:LogCustomEvent(player, eventName, value or 1)
+		end
 	end)
 end
 
